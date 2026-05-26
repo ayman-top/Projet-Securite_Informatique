@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ProjetSI — Gestionnaire de mots de passe sécurisé</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- ── Écran de chargement ──────────────────────────── -->
+    <div id="loading">
+      <div class="spinner"></div>
+      <p>Connexion au ProjetSI…</p>
+    </div>
+
+    <div id="app">
+      <!-- ════════════════════════════════════════════════
+         ÉCRAN AUTH
+    ════════════════════════════════════════════════ -->
+      <div id="auth-screen" class="screen">
+        <div class="auth-card">
+          <div class="logo">Projet<span>SI</span></div>
+          <div class="logo-sub">Gestionnaire sécurisé</div>
+
+          <!-- Onglets -->
+          <div class="tab-row">
+            <button
+              class="tab-btn active"
+              id="tab-login"
+              onclick="switchTab('login')"
+            >
+              Connexion
+            </button>
+            <button
+              class="tab-btn"
+              id="tab-register"
+              onclick="switchTab('register')"
+            >
+              Créer un compte
+            </button>
+          </div>
+
+          <!-- Formulaire Connexion -->
+          <div id="form-login">
+            <div class="form-group">
+              <label>Adresse email</label>
+              <input
+                type="email"
+                id="login-email"
+                placeholder="exemple@exemple.com"
+              />
+            </div>
+            <div class="form-group">
+              <label>Mot de passe</label>
+              <div class="pw-wrap">
+                <input
+                  type="password"
+                  id="login-password"
+                  placeholder="••••••••"
+                  onkeydown="if (event.key === 'Enter') doLogin();"
+                />
+                <button class="pw-eye" onclick="togglePw('login-password')">
+                  👁
+                </button>
+              </div>
+            </div>
+            <button class="btn-primary" id="login-btn" onclick="doLogin()">
+              Se connecter
+            </button>
+            <div id="login-msg" class="msg"></div>
+          </div>
+
+          <!-- Formulaire Inscription -->
+          <div id="form-register" style="display: none">
+            <div class="form-group">
+              <label>Prénom</label>
+              <input type="text" id="reg-firstname" placeholder="Ayman" />
+            </div>
+            <div class="form-group">
+              <label>Nom</label>
+              <input type="text" id="reg-lastname" placeholder="FATEH" />
+            </div>
+            <div class="form-group">
+              <label>Adresse email</label>
+              <input
+                type="email"
+                id="reg-email"
+                placeholder="exemple@exemple.com"
+              />
+            </div>
+            <div class="form-group">
+              <label>Mot de passe</label>
+              <div class="pw-wrap">
+                <input
+                  type="password"
+                  id="reg-password"
+                  placeholder="Choisissez un mot de passe fort"
+                  oninput="checkStrength(this.value)"
+                />
+                <button class="pw-eye" onclick="togglePw('reg-password')">
+                  👁
+                </button>
+              </div>
+              <div class="strength-bar" id="strength-bar">
+                <div class="strength-seg" id="s1"></div>
+                <div class="strength-seg" id="s2"></div>
+                <div class="strength-seg" id="s3"></div>
+                <div class="strength-seg" id="s4"></div>
+              </div>
+            </div>
+            <button class="btn-primary" id="reg-btn" onclick="doRegister()">
+              Créer le compte
+            </button>
+            <div id="reg-msg" class="msg"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════════════════════════════════════════
+         ÉCRAN COFFRE (VAULT)
+    ════════════════════════════════════════════════ -->
+      <div id="vault-screen" class="screen">
+        <div class="topbar">
+          <div class="topbar-logo">Projet<span>SI</span></div>
+          <div class="topbar-right">
+            <div class="user-badge" id="user-badge">—</div>
+            <span class="role-badge" id="role-badge" style="display: none"
+              >admin</span
+            >
+            <button
+              class="btn-admin"
+              id="admin-btn"
+              style="display: none"
+              onclick="openAdmin()"
+            >
+              🛠 Admin
+            </button>
+            <button class="btn-logout" onclick="doLogout()">Déconnexion</button>
+          </div>
+        </div>
+
+        <div class="vault-body">
+          <div class="vault-header">
+            <div>
+              <div class="vault-title">Mes mots de passe</div>
+              <div class="vault-count" id="vault-count">0 entrées</div>
+            </div>
+            <button class="btn-add" onclick="toggleAddForm()">
+              <span style="font-size: 1.1rem; line-height: 1">+</span> Ajouter
+            </button>
+          </div>
+
+          <!-- Formulaire ajout -->
+          <div class="add-form" id="add-form">
+            <div class="add-form-grid">
+              <div class="form-group" style="margin: 0">
+                <label>Application / Site</label>
+                <input type="text" id="f-app" placeholder="ex : Gmail" />
+              </div>
+              <div class="form-group" style="margin: 0">
+                <label>Identifiant / Email</label>
+                <input
+                  type="text"
+                  id="f-user"
+                  placeholder="ex : user@gmail.com"
+                />
+              </div>
+              <div class="form-group" style="margin: 0">
+                <label>Mot de passe</label>
+                <div class="pw-wrap">
+                  <input type="password" id="f-pw" placeholder="••••••••" />
+                  <button class="pw-eye" onclick="togglePw('f-pw')">👁</button>
+                </div>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn-save" onclick="saveEntry()">
+                Enregistrer
+              </button>
+              <button class="btn-cancel" onclick="toggleAddForm()">
+                Annuler
+              </button>
+            </div>
+            <div id="add-msg" class="msg"></div>
+          </div>
+
+          <!-- Statut API -->
+          <div class="api-status">
+            <div class="api-dot" id="api-dot"></div>
+            <span id="api-status-text">Connecté à MySQL via API</span>
+          </div>
+
+          <!-- Recherche -->
+          <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input
+              type="text"
+              id="search-input"
+              placeholder="Rechercher une application…"
+              oninput="renderEntries()"
+            />
+          </div>
+
+          <!-- Liste des entrées -->
+          <div class="entries-list" id="entries-list"></div>
+        </div>
+      </div>
+
+      <!-- ════════════════════════════════════════════════
+         ÉCRAN ADMIN
+    ════════════════════════════════════════════════ -->
+      <div id="admin-screen" class="screen">
+        <div class="topbar">
+          <div class="topbar-logo">
+            Projet<span>SI</span>
+            <span style="color: var(--warn); font-size: 0.9rem"> · Admin</span>
+          </div>
+          <div class="topbar-right">
+            <div class="user-badge" id="admin-user-badge">—</div>
+            <button class="btn-logout" onclick="doLogout()">Déconnexion</button>
+          </div>
+        </div>
+
+        <div class="admin-body">
+          <button class="back-link" onclick="closeAdmin()">
+            ← Retour au coffre
+          </button>
+
+          <!-- Statistiques -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-val" id="stat-users">—</div>
+              <div class="stat-label">Utilisateurs</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val" id="stat-entries">—</div>
+              <div class="stat-label">Entrées chiffrées</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val" id="stat-admins">—</div>
+              <div class="stat-label">Administrateurs</div>
+            </div>
+          </div>
+
+          <!-- Onglets admin -->
+          <div class="admin-tabs">
+            <button
+              class="admin-tab active"
+              onclick="switchAdminTab('users', this)"
+            >
+              👥 Utilisateurs
+            </button>
+            <button class="admin-tab" onclick="switchAdminTab('entries', this)">
+              🔑 Entrées
+            </button>
+          </div>
+
+          <!-- Tableau Utilisateurs -->
+          <div class="admin-section active" id="admin-users">
+            <div class="section-title">Gestion des utilisateurs</div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Nom</th>
+                    <th>Email</th>
+                    <th>Rôle</th>
+                    <th>Entrées</th>
+                    <th>Inscription</th>
+                    <th>Dernière connexion</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-users-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tableau Entrées -->
+          <div class="admin-section" id="admin-entries">
+            <div class="section-title">Toutes les entrées chiffrées</div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Application</th>
+                    <th>Identifiant</th>
+                    <th>Utilisateur</th>
+                    <th>Données chiffrées</th>
+                    <th>Créée le</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-entries-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- /#app -->
+
+    <!-- Toast -->
+    <div id="toast"></div>
+
+    <!-- Scripts (ordre important) -->
+    <script src="chiffrement_binaire.js"></script>
+    <script src="app.js"></script>
+    <script src="auth.js"></script>
+    <script src="vault.js"></script>
+    <script src="admin.js"></script>
+  </body>
+</html>
